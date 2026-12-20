@@ -1,11 +1,19 @@
-# Placeholders, confirmed in M1/M2.
 timestep_s: 0.002
+physics_timer_hz: 100     # how often the node catches physics up with the wall clock
+max_lag_s: 0.1            # warn, and drop the backlog, beyond this
 joint_state_hz: 50
 cube_pose_hz: 10
-camera: {width: 320, height: 240, hz: 10}
-model_path: ros2_ws/src/arm_sim/models/so101/scene.xml
-intruder_path: []   # waypoints, defined in M2
+camera: {name: overhead, width: 320, height: 240, hz: 12}
+model_path: ros2_ws/src/arm_sim/models/so101/tether_scene.xml
+cube_jitter_m: 0.0        # reset moves the cube randomly by up to this much (0.02 = 2 cm)
+seed: 0
+intruder_path:            # metres; first point is out of view, last is inside the danger zone
+  - [0.15, -0.55, 0.15]
+  - [0.15, -0.02, 0.15]
+intruder_speed_mps: 0.25
+intruder_period_s: 0      # above 0: enter and exit on a timer; 0: only on /sim/intruder
 smoke:                    # settings for scripts/m1_smoke.py
+  model_path: ros2_ws/src/arm_sim/models/so101/scene.xml
   period_s: 4.0           # one sine wave per joint
   duration_s: 9.0         # just over two periods
   amplitude_fraction: 0.4 # of half the joint range

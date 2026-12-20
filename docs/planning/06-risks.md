@@ -35,3 +35,8 @@ Ordered by how likely they are to cost time.
 
 ## R9 — Scope creep
 - **Mitigation:** the dashboard, MCP and Isaac Sim are all M7/M8. Do not start them before M6 is done.
+
+## R10 — The WSL2 wall clock steps backwards (seen in M2)
+- **Seen:** the system (time-of-day) clock jumped back 0.66 s while the monotonic clocks did not. ROS timers on the default clock paused for that long. In later runs it repeated about every 31.5 s (steps of 0.64 to 0.70 s). Cause not confirmed; two time-sync services disagreeing is a guess. `ros2 topic hz` can read about 9% high when a step falls inside its window.
+- **Done:** `arm_sim` timers use the steady clock. Every later node must do the same, including the gate's vision timeout and clear timer.
+- **Still open (M5):** message stamps use the wall clock, so a step during a latency measurement gives a wrong number. Fix the time sync or measure with a steady clock before reporting latency.

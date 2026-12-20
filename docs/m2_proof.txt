@@ -1,0 +1,60 @@
+
+$ ros2 topic list
+/arm_cmd_gated
+/cube_pose
+/joint_states
+/overhead_camera/image
+/parameter_events
+/rosout
+/sim/intruder
+
+$ ros2 topic hz /joint_states   (last report of a 10 s run)
+average rate: 50.001
+	min: 0.007s max: 0.033s std dev: 0.00471s window: 404
+
+$ ros2 topic hz /overhead_camera/image   (last report of a 10 s run)
+average rate: 11.769
+	min: 0.000s max: 0.394s std dev: 0.03243s window: 102
+
+$ ros2 topic hz /cube_pose   (last report of a 10 s run)
+average rate: 9.888
+	min: 0.000s max: 0.409s std dev: 0.03619s window: 88
+
+$ timeout 15 ros2 topic echo --once /joint_states --field position
+array('d', [-1.6523553052688527e-14, 0.000574226723935055, 0.000484205037229102, 0.00013015519611789012, 6.796283738193672e-06, -3.5363577313334525e-06])
+---
+
+$ python scripts/save_camera_frame.py docs/m2_camera_home.png
+saved docs/m2_camera_home.png (320x240 rgb8)
+
+$ timeout 15 ros2 topic pub --once /arm_cmd_gated sensor_msgs/msg/JointState {name: [shoulder_pan, shoulder_lift, elbow_flex], position: [0.6, -0.4, 0.5], velocity: [0.8, 0.8, 0.8]}
+publisher: beginning loop
+publishing #1: sensor_msgs.msg.JointState(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=0, nanosec=0), frame_id=''), name=['shoulder_pan', 'shoulder_lift', 'elbow_flex'], position=[0.6, -0.4, 0.5], velocity=[0.8, 0.8, 0.8], effort=[])
+
+
+$ timeout 15 ros2 topic pub --once /sim/intruder std_msgs/msg/String {data: enter}
+publisher: beginning loop
+publishing #1: std_msgs.msg.String(data='enter')
+
+
+$ timeout 15 ros2 topic echo --once /joint_states --field position
+array('d', [0.5999999999999961, -0.39959651819271613, 0.5004833130250029, 0.00012975779078732303, 6.761642088079871e-06, -3.4998199758005203e-06])
+---
+
+$ python scripts/save_camera_frame.py docs/m2_camera_moved.png
+saved docs/m2_camera_moved.png (320x240 rgb8)
+
+$ timeout 15 ros2 service call /sim/reset std_srvs/srv/Trigger
+waiting for service to become available...
+requester: making request: std_srvs.srv.Trigger_Request()
+
+response:
+std_srvs.srv.Trigger_Response(success=True, message='simulation reset')
+
+
+$ timeout 15 ros2 topic echo --once /joint_states --field position
+array('d', [5.744267990287026e-15, 0.0005742267226883351, 0.0004842050383155287, 0.00013015519616975263, 6.796283740241122e-06, -3.5363577320197555e-06])
+---
+
+$ (node log)
+[INFO] [1797795684.909890338] [arm_sim]: sim running, joints: shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper

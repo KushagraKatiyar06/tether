@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     cfg = yaml.safe_load((ROOT / "config/sim.yaml").read_text())
     smoke, image = cfg["smoke"], cfg["smoke"]["image"]
-    model = mujoco.MjModel.from_xml_path(str(ROOT / cfg["model_path"]))
+    model = mujoco.MjModel.from_xml_path(str(ROOT / smoke["model_path"]))
     model.opt.timestep = cfg["timestep_s"]
     data = mujoco.MjData(model)
 

@@ -11,5 +11,5 @@ setup(
         ("share/" + name, ["package.xml"]),
     ],
     install_requires=["setuptools"],
-    entry_points={"console_scripts": []},
+    entry_points={"console_scripts": ["arm_sim_node = arm_sim.node:main"]},
 )
