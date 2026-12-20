@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Binary model and image files: never convert line endings
+*.stl binary
+*.png binary

@@ -1,0 +1,26 @@
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"NORMAL","cube_on_pad":false}
+$ ros2 topic pub --once /sim/intruder std_msgs/msg/String "{data: jump}"
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"STOPPED","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":false,"error":"safety_stop","safety_state":"STOPPED"}
+$ ros2 topic pub --once /sim/intruder std_msgs/msg/String "{data: exit}"
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"NORMAL","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"NORMAL"}
+$ tail -n 6 logs/tool_calls.jsonl
+{"t": 1797799190.5722623, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "STOPPED", "duration_ms": 0.2, "result": {"joints": {"shoulder_pan": -0.0, "shoulder_lift": 0.0006, "elbow_flex": 0.0005, "wrist_flex":
+{"t": 1797799191.0810254, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "STOPPED", "duration_ms": 0.2, "result": {"joints": {"shoulder_pan": -0.0, "shoulder_lift": 0.0006, "elbow_flex": 0.0005, "wrist_flex":
+{"t": 1797799191.589317, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "STOPPED", "duration_ms": 0.2, "result": {"joints": {"shoulder_pan": 0.0, "shoulder_lift": 0.0006, "elbow_flex": 0.0005, "wrist_flex": 0
+{"t": 1797799192.0974355, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 0.2, "result": {"joints": {"shoulder_pan": -0.0, "shoulder_lift": 0.0006, "elbow_flex": 0.0005, "wrist_flex": 
+{"t": 1797799192.1038659, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 0.2, "result": {"joints": {"shoulder_pan": -0.0, "shoulder_lift": 0.0006, "elbow_flex": 0.0005, "wrist_flex": 
+{"t": 1797799199.2700913, "tool": "pick_cube", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 7159.7, "result": {"ok": true, "steps": ["open", "above cube", "descend", "close", "lift"], "cube_lifted": true, "
+$ safety events
+{"t": 1797799184.4521744, "event": "transition", "from": "STOPPED", "to": "NORMAL", "reason": "clear", "frame_stamp": 1797799184.4503875, "latency_ms": null}
+{"t": 1797799186.867674, "event": "transition", "from": "NORMAL", "to": "STOPPED", "reason": "occupied", "frame_stamp": 1797799186.8660066, "latency_ms": 1.6}
+{"t": 1797799191.962588, "event": "transition", "from": "STOPPED", "to": "NORMAL", "reason": "clear", "frame_stamp": 1797799191.9506793, "latency_ms": null}
+
+$ (warnings and errors in the node logs)
+[WARN] [1797799185.195336363] [arm_sim]: sim fell 0.10 s behind real time

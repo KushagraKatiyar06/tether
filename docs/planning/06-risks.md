@@ -7,6 +7,7 @@ Ordered by how likely they are to cost time.
 - **First try:** check the OpenShell GitHub issues for WSL2, check the Docker version (28+), and restart Docker Desktop and `wsl --shutdown`.
 - **Fallback:** an Ubuntu VM (Hyper-V is not on Windows 10 Home, so use VirtualBox or VMware Player, or dual-boot Ubuntu). Run only the agent sandbox there, pointed at the bridge on the Windows/WSL host over the LAN.
 - **Must do:** write down exactly what broke, with error messages, in the README. Never fake sandbox output (spec section 2).
+- **Outcome (M6):** did not happen. OpenShell 0.1.9 (snap) installed and ran sandboxes on WSL2 with Docker Engine inside Ubuntu (no Docker Desktop), kernel 6.18.58.1-microsoft-standard-WSL2. No fallback VM needed. It is still unsupported by NVIDIA for this setup, so a future release may behave differently.
 
 ## R2 — RAM pressure (16 GB)
 - **Signs:** Windows becomes sluggish, WSL gets killed, or the sim falls behind real time.
@@ -35,3 +36,10 @@ Ordered by how likely they are to cost time.
 
 ## R9 — Scope creep
 - **Mitigation:** the dashboard, MCP and Isaac Sim are all M7/M8. Do not start them before M6 is done.
+
+## R10 — The WSL2 wall clock steps backwards (seen in M2)
+- **Seen:** the system (time-of-day) clock jumped back 0.66 s while the monotonic clocks did not. ROS timers on the default clock paused for that long. In later runs it repeated about every 31.5 s (steps of 0.64 to 0.70 s).  `ros2 topic hz` can read about 9% high when a step falls inside its window.
+- **Cause (M3):** Windows reports its clock as not synchronized, about 0.49 s ahead of `ntp.ubuntu.com`. Ubuntu's clock creeps forward about 2% and `systemd-timesyncd` steps it back about 0.6 s at each 32 s poll. That Windows is what pushes it forward is inferred, not proven.
+- **Fix to try (on Windows):** sync the Windows clock and keep its time service on.
+- **Done:** `arm_sim` timers use the steady clock. Every later node must do the same, including the gate's vision timeout and clear timer.
+- **M5:** the gate's timers are steady. Message stamps still use the wall clock. `scripts/measure_latency.py` drops an intrusion if the clock jumped by more than 20 ms between the frame and the stop. The Windows clock fix has not been applied (during M5 it was about 1.3 s off).

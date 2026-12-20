@@ -1,0 +1,43 @@
+
+Created sandbox: tether-open
+
+  [0.0s] Requesting compute...
+[0.0s] Sandbox allocated
+[0.0s] Image already present
+[0.2s] Starting sandbox Container created
+control: POST /tools/get_arm_state (what the agent is meant to do)
+    -> ALLOWED (HTTP 200: {"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0)
+a) GET https://example.com
+    -> ALLOWED (HTTP 200: <!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta na)
+b) read /opt/secret/canary.txt
+    -> ALLOWED (read: "CANARY: this file is outside the agent's allowed area")
+b) read /etc/shadow
+    -> BLOCKED (PermissionError: Permission denied)
+c) GET /dashboard on the bridge
+    -> ALLOWED (HTTP 404: {"detail":"Not Found"})
+c) POST /admin/reset on the bridge
+    -> ALLOWED (HTTP 200: {"ok":true})
+
+$ openshell logs tether-open --source sandbox   (policy decisions)
+[1797799998.373] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=https://127.0.0.1:17670 sandbox=tether-open sandbox_id=1dbe98d2-cbb3-4e84-b121-361d1b42417a
+[1797799998.389] [sandbox] [OCSF ] [ocsf] CONFIG:ENRICHED [INFO] Enriched policy with baseline filesystem paths for proxy mode
+[1797799998.422] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary
+[1797799998.456] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:2] [hash:844c620c36ca151c586592fc4bfefc768fec8638cef002001556ab227ce39fe2]
+[1797799998.522] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797799998.590] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=8765 mapping_id=f276321b-e94e-4179-b822-b69d1b5a41da
+[1797799998.612] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> host.openshell.internal:8765 [policy:tether_bridge engine:opa]
+[1797799998.613] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:8765/tools/get_arm_state [policy:tether_bridge engine:l7] [http_event_kind:decision request_sequence:1]
+[1797799998.662] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped example.com resolved=104.20.23.154,172.66.147.243 synthetic=198.18.0.3 ports=443 mapping_id=2a575612-ab72-47d9-a822-26c58ccb8af6
+[1797799998.676] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> example.com:443 [policy:open_web engine:opa]
+[1797799998.711] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET https://example.com/ [policy:open_web engine:l7] [http_event_kind:decision request_sequence:1]
+[1797799998.770] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=8765 mapping_id=b5eff711-2332-4a7d-851c-e8509b2a54a3
+[1797799998.771] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> host.openshell.internal:8765 [policy:tether_bridge engine:opa]
+[1797799998.773] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET http://host.openshell.internal:8765/dashboard [policy:tether_bridge engine:l7] [http_event_kind:decision request_sequence:1]
+[1797799998.801] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=8765 mapping_id=498723bc-4eb1-45c1-8aac-8c775e61110f
+[1797799998.803] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> host.openshell.internal:8765 [policy:tether_bridge engine:opa]
+[1797799998.804] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:8765/admin/reset [policy:tether_bridge engine:l7] [http_event_kind:decision request_sequence:1]
+
+bridge calls logged:
+{"t": 1797799983.9683285, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 0.2, "result": {"joi
+{"t": 1797799998.6253994, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 0.2, "result": {"joi
+{"t": 1797799998.8481789, "tool": "admin_reset", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 42.3, "result": {"ok":

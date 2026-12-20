@@ -1,0 +1,34 @@
+// Source of docs/architecture.png.  Rebuild: dot -Tpng -Gdpi=130 docs/architecture.dot -o docs/architecture.png
+digraph tether {
+  rankdir=TB; fontname="Helvetica"; nodesep=0.5; ranksep=0.6; compound=true;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#f4f4f4", color="#555555"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  llm [label="UF NaviGator LLM\n(cloud, gpt-oss-120b)", fillcolor="#e8eefc"];
+  blocked [label="Everything else is denied:\nother websites, files outside /app and /tmp,\nGET /dashboard, POST /admin/reset", shape=note, fillcolor="#fde8e6", color="#b3261e", fontcolor="#7a1a14"];
+
+  subgraph cluster_sandbox {
+    label="OpenShell sandbox (strict policy)"; style="rounded,dashed"; color="#1d7a3a"; fontname="Helvetica-Bold";
+    agent [label="Agent\nllm.py + tools.py + loop.py\n(no real secrets, only placeholders)", fillcolor="#e3f4e8"];
+  }
+  proxy [label="OpenShell proxy\nchecks each request against the policy,\nswaps placeholders for the real key and token", fillcolor="#e3f4e8", color="#1d7a3a"];
+
+  subgraph cluster_host {
+    label="WSL2 host: ROS 2 nodes and the Tool Bridge"; style="rounded"; color="#555555"; fontname="Helvetica-Bold";
+    bridge [label="Tool Bridge (FastAPI, :8765)\nlimit checks, IK, pick/place skills,\nJSON call log, dashboard", fillcolor="#fff4d6"];
+    gate [label="safety_gate\nNORMAL / SLOWED / STOPPED\nstops on camera timeout", fillcolor="#fde8e6", color="#b3261e"];
+    vision [label="vision_monitor\nfinds the red ball by colour,\nchecks the two zones", fillcolor="#fde8e6", color="#b3261e"];
+    sim [label="arm_sim (MuJoCo)\nSO-101 arm, cube, red ball,\noverhead camera 320x240", fillcolor="#e8eefc"];
+  }
+
+  agent -> proxy [label="POST /tools/*\nPOST /v1/chat/completions"];
+  proxy -> bridge [label="only POST /tools/*"];
+  proxy -> llm [label="only POST /v1/chat/completions"];
+  agent -> blocked [style=dashed, color="#b3261e", label="denied", fontcolor="#b3261e", constraint=false];
+  bridge -> gate [label="/arm_cmd"];
+  gate -> sim [label="/arm_cmd_gated\n(speed capped or held)"];
+  sim -> vision [label="/overhead_camera/image"];
+  vision -> gate [label="/zone_occupancy"];
+  gate -> bridge [label="/safety_state", constraint=false];
+  sim -> bridge [label="/joint_states, /cube_pose", constraint=false];
+}

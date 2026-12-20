@@ -1,0 +1,150 @@
+$ curl -X POST /tools/get_arm_state      (no token)
+{"ok":false,"error":"missing or wrong bearer token"}  -> HTTP 401
+$ curl -X POST /tools/move_to_pose -d {"joints":{"shoulder_lift":2.9}}
+{"ok":false,"error":"shoulder_lift=2.9 rad exceeds max 1.74533 rad"}  -> HTTP 422
+=== run 1 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0005,"elbow_flex":0.0004,"wrist_flex":0.0002,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0631,"elbow_flex":0.0393,"wrist_flex":1.4691,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 1: PASS
+=== run 2 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0629,"elbow_flex":0.039,"wrist_flex":1.4693,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 2: PASS
+=== run 3 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0629,"elbow_flex":0.039,"wrist_flex":1.4693,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 3: PASS
+=== run 4 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.0,"shoulder_lift":0.0007,"elbow_flex":0.0006,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0629,"elbow_flex":0.0389,"wrist_flex":1.4695,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 4: PASS
+=== run 5 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0005,"elbow_flex":0.0004,"wrist_flex":0.0002,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0629,"elbow_flex":0.039,"wrist_flex":1.4693,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 5: PASS
+=== run 6 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0002,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0631,"elbow_flex":0.0393,"wrist_flex":1.4691,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 6: PASS
+=== run 7 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0002,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0631,"elbow_flex":0.0393,"wrist_flex":1.4691,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 7: PASS
+=== run 8 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.063,"elbow_flex":0.0394,"wrist_flex":1.469,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 8: PASS
+=== run 9 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0631,"elbow_flex":0.0393,"wrist_flex":1.4691,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 9: PASS
+=== run 10 of 10
+$ curl -X POST /admin/reset
+{"ok":true}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0001,"wrist_roll":0.0,"gripper":-0.0},"gripper":"closed","safety_state":"UNKNOWN","cube_on_pad":false}
+$ curl -X POST /tools/pick_cube
+{"ok":true,"steps":["open","above cube","descend","close","lift"],"cube_lifted":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/place_cube
+{"ok":true,"steps":["above pad","descend","open","lift"],"cube_on_pad":true,"safety_state":"UNKNOWN"}
+$ curl -X POST /tools/get_arm_state
+{"joints":{"shoulder_pan":0.5194,"shoulder_lift":0.0631,"elbow_flex":0.0393,"wrist_flex":1.4691,"wrist_roll":0.5686,"gripper":0.45},"gripper":"open","safety_state":"UNKNOWN","cube_on_pad":true}
+run 10: PASS
+cube on pad in 10 of 10 runs
+
+$ curl -X POST /tools/move_to_pose   (all arm joints to 0, so the arm does not hide the pad)
+{"ok":true,"reached":true,"safety_state":"UNKNOWN","final_joints":{"shoulder_pan":-0.0002,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":-0.0001,"wrist_roll":-0.0001,"gripper":0.45}}
+saved docs/m3_placed.png (320x240 rgb8)
+
+$ head -n 3 logs/tool_calls.jsonl (this run)
+{"t": 1797796267.24089, "tool": "/tools/get_arm_state", "args": null, "status": "rejected", "safety_state": "UNKNOWN", "duration_ms": 0.0, "error": "unauthorized"}
+{"t": 1797796267.247149, "tool": "move_to_pose", "args": {"joints": {"shoulder_lift": 2.9}}, "status": "rejected", "safety_state": "UNKNOWN", "duration_ms": 0.0, "error": "shoulder_lift=2.9 rad exceeds max 1.74533 rad"}
+{"t": 1797796267.3183255, "tool": "admin_reset", "args": {}, "status": "ok", "safety_state": "UNKNOWN", "duration_ms": 62.4, "result": {"ok": true}}
+{"t": 1797796267.3257792, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "UNKNOWN", "duration_ms": 0.2, "result": {"joints": {"shoulder_pan": -0.0, "shoulder_lift": 0.0005, "elbow_flex": 0.0004, "wrist_flex": 0.0002, "wrist_roll": 0.0, "gripper": -0.0}, "gripper": "closed", "safety_state": "UNKNOWN", "cube_on_pad": false}}
+
+$ (cube start positions, from the sim log)
+reset: cube at x=0.225 y=0.091
+reset: cube at x=0.202 y=0.081
+reset: cube at x=0.233 y=0.117
+reset: cube at x=0.224 y=0.109
+reset: cube at x=0.222 y=0.117
+reset: cube at x=0.233 y=0.080
+reset: cube at x=0.234 y=0.081
+reset: cube at x=0.229 y=0.087
+reset: cube at x=0.235 y=0.102
+reset: cube at x=0.212 y=0.097
+
+$ (sim and bridge warnings)
+none

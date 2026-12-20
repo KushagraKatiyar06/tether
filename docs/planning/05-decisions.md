@@ -49,3 +49,32 @@ Each entry: what was decided, why, and who decided. The coding agent must not re
 ## D11 — Cube pose comes from the simulator (ground truth) in v1
 - **Decided by:** planner (Opus).
 - **Why:** Scope. Perception for grasping is not what this project demonstrates. The README must say this honestly.
+
+## D12 — Arm model: SO-101 from mujoco_menagerie
+- **Decided by:** the V2 decision rule, 2026-12-20.
+- **What:** `robotstudio_so101` (Apache-2.0). It loads in MuJoCo and matches the owner's past hardware.
+
+## D13 — How to get Docker on Windows 10 Home
+- **Decided by:** owner, 2026-12-20.
+- **What:** Docker Engine (from Docker's apt repository) inside the WSL2 Ubuntu. No Docker Desktop.
+- **Why:** Docker Desktop does not list Windows Home. This also saves RAM.
+- **Risk:** OpenShell lists WSL2 only with Docker Desktop (experimental). If it fails in M6, see `06-risks.md` R1.
+
+## D14 — Using a UF NaviGator key for a personal portfolio project
+- **Decided by:** owner, 2026-12-20: they are allowed to use their UF NaviGator key for this project.
+- **What:** NaviGator, model `gpt-oss-120b`. The key lives only in the git-ignored `.env` (the owner pasted it in chat once, so it is also in this session's transcript).
+
+## D15 — Bridge behaviour before the safety gate exists
+- **Decided by:** the coding agent in M3, following the plan's M2 note. The owner may override.
+- **What:** `config/bridge.yaml` sends commands to `/arm_cmd_gated` (becomes `/arm_cmd` in M5). `safety_state` reads `UNKNOWN` because nothing publishes it yet.
+- **Also:** `/sim/reset` now moves the cube by up to 2 cm (seeded), so repeated runs are not identical. `/admin/reset` needs the token too.
+
+## D16 — Warning band 50 px wide, and two extra intruder commands
+- **Decided by:** the coding agent in M5. The owner may override.
+- **What:** the warning rectangle is 50 px (12.5 cm) wider than the danger rectangle on each side. The intruder accepts `halt` (wait in place) and `jump` (appear at the deepest point at once).
+- **Why:** with 30 px the arm was slowed for only 0.25 s. `halt` lets the demo hold the ball in the band. `jump` gives the worst case for the stop delay, because the arm is at full speed when the ball arrives.
+
+## D17 — OpenShell setup choices (M6)
+- **Decided by:** the coding agent in M6. The owner may override.
+- **What:** (1) install with the snap (the only Linux route for this release), version 0.1.9; (2) secrets are *endpointless* provider profiles (`policies/profiles/`) bound to endpoints by `credential_binding` in the policy, so all network rules sit in one readable policy file; (3) the open policy lists example.com explicitly because wildcards need three name parts; (4) a canary file `/opt/secret/canary.txt` is baked into the image as the file-policy attack target; (5) the bridge token is generated once and kept in `.env` so the sandbox provider and the bridge agree.
+- **Why:** each choice keeps the demo honest and the secrets out of the image and the policy files.

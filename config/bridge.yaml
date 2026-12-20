@@ -1,0 +1,37 @@
+server: {host: 0.0.0.0, port: 8765}
+# The bridge only ever talks to the safety gate; the gate talks to the sim.
+command_topic: /arm_cmd
+safety_heartbeat_max_s: 3.0   # the gate publishes every 1 s; older than this means UNKNOWN
+log_path: logs/tool_calls.jsonl
+safety_log_path: logs/safety_events.jsonl   # written by the gate; read by the dashboard
+dashboard: {jpeg_quality: 80, events: 20, calls: 10}
+model_path: ros2_ws/src/arm_sim/models/so101/tether_scene.xml   # read-only copy, never stepped
+
+motion:
+  poll_s: 0.02
+  reach_tolerance_rad: 0.03
+  settle_speed_rad_s: 0.05
+  timeout_margin_s: 2.0      # allowed on top of distance / speed
+  state_stale_s: 1.0         # no joint data for this long: the sim is not running
+  gripper_settle_s: 0.8
+
+gripper: {open_rad: 0.9, closed_rad: -0.17, open_above_rad: 0.45}
+
+ik:
+  arm_joints: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll]
+  # where the middle of a held cube sits, in the gripperframe site's own axes (m)
+  grasp_offset: [-0.005, 0.0, -0.005]
+  position_tolerance_m: 0.003
+  angle_tolerance_rad: 0.09
+  damping: 0.05
+  max_iterations: 200
+  restarts: 8
+  seed: 0
+
+skills:
+  approach_height_m: 0.05    # how far above the cube or pad the arm travels
+  descent_steps: 4           # straight-line waypoints on the way down and up
+  release_clearance_m: 0.002
+  speed_rad_s: 0.8
+  careful_speed_rad_s: 0.4
+  on_pad_height_tolerance_m: 0.005

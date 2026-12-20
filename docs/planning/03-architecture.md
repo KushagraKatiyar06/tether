@@ -153,7 +153,7 @@ The spec says `/zone_occupancy` is a bool. We need a second level (`near`) for S
 | `POST /tools/pick_cube` | `{}` | `{ok, steps: [...], safety_state}` |
 | `POST /tools/place_cube` | `{}` | `{ok, cube_on_pad, safety_state}` |
 
-- Non-agent routes, which the strict policy blocks for the sandbox: `POST /admin/reset`, `GET /dashboard`, `GET /stream.mjpg`, `GET /logs/recent`.
+- Non-agent routes, which the strict policy blocks for the sandbox: `POST /admin/reset`, `GET /dashboard`, `GET /frame.jpg` (a polled JPEG, built in M7 instead of an MJPEG stream), `GET /logs/recent`.
 - Validation (Pydantic + `validation.py`): unknown joints, values outside `limits.yaml`, `speed` above `max_speed`, unreachable `xyz` (IK fails) → **422** with a human-readable message, for example `"shoulder_lift=2.9 rad exceeds max 1.92 rad"`. Rejections are logged like any other call.
 - If `safety_state == STOPPED`, motion tools return `{ok: false, error: "safety_stop"}` instead of hanging, so the agent can wait and retry.
 - Logging: one line per call to `logs/tool_calls.jsonl`:
@@ -162,7 +162,7 @@ The spec says `/zone_occupancy` is a bool. We need a second level (`near`) for S
 - `kinematics.py`: damped least-squares IK using MuJoCo's Jacobian on a *separate, read-only* copy of the same MJCF. No physics stepping, so the bridge never touches the live simulation.
 
 ### agent
-- `llm.py`: a `ChatProvider` protocol with one method, `complete(messages, tools) -> reply`. The implementation `OpenAICompatibleProvider` reads `TETHER_LLM_BASE_URL`, `TETHER_LLM_MODEL` and `TETHER_LLM_API_KEY` from the environment. NaviGator is just configuration; swapping providers needs no code change.
+- `llm.py`: a `ChatProvider` protocol with one method, `complete(messages, tools) -> reply`. The implementation `OpenAICompatibleProvider` reads `TETHER_LLM_BASE_URL`, `TETHER_LLM_MODEL` and `TETHER_LLM_API_KEY` from the environment. The NaviGator base URL (V5) is just configuration; swapping providers needs no code change.
 - `tools.py`: JSON schemas for the five tools, and `call_tool(name, args)`, which POSTs to `TETHER_BRIDGE_URL` with the bearer token. These are the agent's only outside contacts.
 - `loop.py`: system prompt + user task → model → run the tool calls → feed results back. Stop on a final answer, after `max_steps` (for example 15), or on repeated errors. On `safety_stop`, wait and retry (bounded).
 - The agent never imports ROS, never opens files outside its working dir, and never runs a shell.

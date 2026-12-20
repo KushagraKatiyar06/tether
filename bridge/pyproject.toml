@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tether-bridge"
+version = "0.0.0"
+description = "tether Tool Bridge (FastAPI + ROS 2)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
+    "pyyaml",
+    "mujoco>=3.1.6",
+    "numpy<2",
+    "opencv-python-headless<4.12",   # JPEG for the dashboard
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "httpx",
+]
+
+[tool.setuptools]
+packages = ["tether_bridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
