@@ -1,0 +1,18 @@
+Sandboxed_Arm_Agent_Spec.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# ROS 2 / colcon
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Runtime output and secrets
+logs/
+.env
+*.key

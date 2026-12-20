@@ -1,0 +1,51 @@
+# 05 — Decisions log
+
+Each entry: what was decided, why, and who decided. The coding agent must not reopen a decision without asking the owner. New decisions go at the bottom.
+
+## D1 — LLM provider: UF NaviGator (cloud), behind a swappable interface
+- **Decided by:** owner, 2026-12-20.
+- **What:** The agent calls UF NaviGator through an OpenAI-compatible client. The base URL, model and key come from env vars (`TETHER_LLM_*`). Any other OpenAI-compatible provider, including a local Ollama server, can be used by changing config only.
+- **Why:** Cloud models call tools more reliably than 7–8B local models that would fit in 8 GB VRAM, and the spec's 8/10 success target needs that. NaviGator is the owner's available provider. It also uses no local GPU or RAM.
+- **Open:** confirm the endpoint, a tool-calling model, and the rate limits (V5). The spec's "core must be local and free" is interpreted as *no paid cloud GPU*. Note this in the README.
+
+## D2 — ROS 2 runs natively in WSL2 Ubuntu; Docker only for OpenShell
+- **Decided by:** owner, 2026-12-20.
+- **Why:** Fewer moving parts while learning ROS. GUI tools work through WSLg. It saves RAM on a 16 GB machine.
+
+## D3 — Tool API: plain HTTP (FastAPI) first, MCP wrapper later
+- **Decided by:** owner, 2026-12-20.
+- **Why:** HTTP is easy to test with curl and easy to restrict in a sandbox policy. MCP is added in M7 as a thin layer over the same functions, or earlier if V4 forces an MCP-only runtime.
+
+## D4 — Project name "tether"; the spec's folders sit at the repo root
+- **Decided by:** owner, 2026-12-20.
+
+## D5 — Agent runtime in the sandbox: our own Python agent first
+- **Decided by:** planner (Opus), pending V4.
+- **What:** Run `agent/` in a custom sandbox image. If OpenShell does not allow that, use a listed runtime that supports OpenAI-compatible providers and MCP, and connect it through the MCP wrapper.
+- **Why:** It keeps the agent under 200 lines and fully understood, which makes it easier to explain in an interview.
+
+## D6 — `/zone_occupancy` uses a small custom message instead of a bare bool
+- **Decided by:** planner (Opus). The owner may override.
+- **What:** `tether_interfaces/ZoneStatus` = header + `occupied` + `near` + `intruder_area_px`.
+- **Why:** SLOWED needs a "near" level, and the latency measurement needs the camera frame's timestamp. Neither fits in `std_msgs/Bool`. It is the only custom message; everything else uses standard types.
+
+## D7 — Three virtual environments, managed by uv
+- **Decided by:** planner (Opus), following the owner's "use virtual environments" requirement.
+- **What:** `ros2_ws/.venv` and `bridge/.venv` (with `--system-site-packages`, so they can see `rclpy`), and `agent/.venv` (fully isolated, no ROS). See `02-environment.md`.
+
+## D8 — Working copy lives in the WSL2 file system (`~/tether`)
+- **Decided by:** planner (Opus). **Owner to confirm.**
+- **Why:** `/mnt/c` is slow for builds, and the Windows path contains a space, which breaks some ROS tooling. Edit with VS Code's WSL extension, and run Claude Code inside Ubuntu.
+
+## D9 — Logic core + thin ROS/HTTP shell, tested with pytest
+- **Decided by:** planner (Opus).
+- **Why:** The safety logic is the most important code in the project, and it must be testable without starting ROS or the simulator.
+
+## D10 — Safety gate fails safe on missing vision data
+- **Decided by:** planner (Opus).
+- **What:** If no `/zone_occupancy` message arrives within `vision_timeout_s`, the gate goes to STOPPED.
+- **Why:** A safety system that treats "no data" as "all clear" is not a safety system. This is also a good point for the write-up.
+
+## D11 — Cube pose comes from the simulator (ground truth) in v1
+- **Decided by:** planner (Opus).
+- **Why:** Scope. Perception for grasping is not what this project demonstrates. The README must say this honestly.
