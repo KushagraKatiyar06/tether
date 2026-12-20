@@ -1,0 +1,12 @@
+# Credential only. Where it may be used is decided by the policy (credential_binding).
+id: tether-bridge
+display_name: Tether Tool Bridge token
+description: Bearer token for the Tool Bridge
+category: other
+credentials:
+  - name: token
+    description: Tool Bridge bearer token
+    env_vars: [TETHER_BRIDGE_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization

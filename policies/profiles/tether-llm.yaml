@@ -1,0 +1,12 @@
+# Credential only. Where it may be used is decided by the policy (credential_binding).
+id: tether-llm
+display_name: Tether LLM key (UF NaviGator)
+description: API key for the OpenAI-compatible NaviGator endpoint
+category: inference
+credentials:
+  - name: api_key
+    description: NaviGator API key
+    env_vars: [TETHER_LLM_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: authorization

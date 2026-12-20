@@ -7,6 +7,7 @@ Ordered by how likely they are to cost time.
 - **First try:** check the OpenShell GitHub issues for WSL2, check the Docker version (28+), and restart Docker Desktop and `wsl --shutdown`.
 - **Fallback:** an Ubuntu VM (Hyper-V is not on Windows 10 Home, so use VirtualBox or VMware Player, or dual-boot Ubuntu). Run only the agent sandbox there, pointed at the bridge on the Windows/WSL host over the LAN.
 - **Must do:** write down exactly what broke, with error messages, in the README. Never fake sandbox output (spec section 2).
+- **Outcome (M6):** did not happen. OpenShell 0.1.9 (snap) installed and ran sandboxes on WSL2 with Docker Engine inside Ubuntu (no Docker Desktop), kernel 6.18.58.1-microsoft-standard-WSL2. No fallback VM needed. It is still unsupported by NVIDIA for this setup, so a future release may behave differently.
 
 ## R2 — RAM pressure (16 GB)
 - **Signs:** Windows becomes sluggish, WSL gets killed, or the sim falls behind real time.

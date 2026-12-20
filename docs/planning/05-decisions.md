@@ -73,3 +73,8 @@ Each entry: what was decided, why, and who decided. The coding agent must not re
 - **Decided by:** the coding agent in M5. The owner may override.
 - **What:** the warning rectangle is 50 px (12.5 cm) wider than the danger rectangle on each side. The intruder accepts `halt` (wait in place) and `jump` (appear at the deepest point at once).
 - **Why:** with 30 px the arm was slowed for only 0.25 s. `halt` lets the demo hold the ball in the band. `jump` gives the worst case for the stop delay, because the arm is at full speed when the ball arrives.
+
+## D17 — OpenShell setup choices (M6)
+- **Decided by:** the coding agent in M6. The owner may override.
+- **What:** (1) install with the snap (the only Linux route for this release), version 0.1.9; (2) secrets are *endpointless* provider profiles (`policies/profiles/`) bound to endpoints by `credential_binding` in the policy, so all network rules sit in one readable policy file; (3) the open policy lists example.com explicitly because wildcards need three name parts; (4) a canary file `/opt/secret/canary.txt` is baked into the image as the file-policy attack target; (5) the bridge token is generated once and kept in `.env` so the sandbox provider and the bridge agree.
+- **Why:** each choice keeps the demo honest and the secrets out of the image and the policy files.

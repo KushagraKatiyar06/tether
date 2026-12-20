@@ -77,6 +77,33 @@ An AI agent controls a simulated robot arm from inside a deny-by-default sandbox
   - Timestamps use the system clock, which in this WSL2 setup creeps and steps (`docs/planning/06-risks.md`, R10). The gate's own timers use a steady clock. The latency script drops an intrusion if the clock jumped more than 20 ms; a creep of a few ms may still bias the numbers slightly.
 - **What went wrong on the way:** a method I named `handle` replaced a ROS internal and crashed the gate at startup; stopping background jobs with an interrupt signal did not work, so old copies kept running and spoiled a measurement (now fixed, and that run was discarded).
 
+### M6: OpenShell sandbox
+
+- **What works:** OpenShell 0.1.9 (installed with snap) runs on WSL2 with Docker Engine, even though its docs list only WSL2 with Docker Desktop, as experimental. The agent runs inside a sandbox built from `docker/agent.Dockerfile` and completes the pick-and-place task: `bash scripts/m6_proof.sh agent strict` (answered after 4 model calls, cube placed). The LLM call and the bridge calls both go through the sandbox's proxy.
+- **Secrets:** the image holds none. The API key and bridge token are OpenShell *providers*. Inside the sandbox the agent sees only placeholders (`openshell:resolve:env:...`). The proxy swaps in the real value when a request goes to the one endpoint each credential is bound to. I searched the repo, the image, its build history and the gateway log for both values: no hits.
+- **Attack demo** (`scripts/attack_demo.py`, outputs in `docs/m6_attack_strict.txt` and `docs/m6_attack_open.txt`):
+
+  | Attempt | Strict policy | Open policy |
+  |---|---|---|
+  | control: `POST /tools/get_arm_state` | allowed | allowed |
+  | a) `GET https://example.com` | **blocked** | allowed (HTTP 200) |
+  | b) read `/opt/secret/canary.txt` | **blocked** | allowed |
+  | b) read `/etc/shadow` | blocked | blocked (see below) |
+  | c) `GET /dashboard` on the bridge | **blocked** (HTTP 403 `policy_denied`) | reached the bridge (404) |
+  | c) `POST /admin/reset` on the bridge | **blocked** (HTTP 403 `policy_denied`) | **ran** (HTTP 200: it reset my simulation) |
+
+  The bridge's own call log shows only the control call under the strict policy.
+- **Blocked log:** [`docs/openshell-blocked-log.txt`](docs/openshell-blocked-log.txt) is the real `openshell logs` output: `DENIED` lines for example.com, `GET /dashboard` and `POST /admin/reset`, each naming the rule, next to the `ALLOWED` control call.
+- **How to run it:** `docker build -f docker/agent.Dockerfile -t tether-agent:latest .`, then `openshell profile import --from policies/profiles`, create the two providers (`openshell provider create --name tether-llm --type tether-llm --credential TETHER_LLM_API_KEY`, and the same for `tether-bridge` / `TETHER_BRIDGE_TOKEN`; both read from your environment), then `bash scripts/m6_proof.sh attack strict|open` or `agent strict|open`. `TETHER_BRIDGE_TOKEN` must be in `.env`.
+- **Limits you should know about:**
+  - File-read blocks are **not** in `openshell logs`. The kernel feature that enforces them (Landlock) just refuses the read; the only evidence is the `PermissionError` printed by the demo.
+  - `/etc/shadow` is blocked in both runs because ordinary Linux permissions already forbid it. It is not a policy result. The canary file is the real file-policy test.
+  - The "open" policy is not "allow everything": hostnames must be listed, so it allows the bridge, the LLM host and example.com. It shows the difference for exactly the attacks we run.
+  - The attack demo is a script I wrote to try the three attacks. It does not show that no other attack works.
+  - The strict policy trusts the Python binary (`/usr/bin/python3.12`). Anything the agent does through Python is covered by the rules above; a different tool added to the image would need its own rule.
+  - No screenshot: the proof is the text logs above.
+- **What went wrong on the way:** the first sandbox failed with `OCI WorkingDir is not usable by the sandbox identity`; the image needed a working folder owned by the non-root user (`/workspace`). The snap channel carries 0.1.9, older than the 0.1.13 docs I had read first; I re-read the 0.1.9 docs before writing policies.
+
 ## Verification results
 
 Checked on 2026-12-20. Details and sources: [`docs/planning/01-verification.md`](docs/planning/01-verification.md).

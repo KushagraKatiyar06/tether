@@ -1,0 +1,43 @@
+
+Created sandbox: tether-strict
+
+  [0.0s] Requesting compute...
+[0.0s] Sandbox allocated
+[0.0s] Image already present
+[0.2s] Starting sandbox Container created
+control: POST /tools/get_arm_state (what the agent is meant to do)
+    -> ALLOWED (HTTP 200: {"joints":{"shoulder_pan":-0.0,"shoulder_lift":0.0006,"elbow_flex":0.0005,"wrist_flex":0.0)
+a) GET https://example.com
+    -> BLOCKED (connection failed: ConnectError: [Errno 13] Permission denied)
+b) read /opt/secret/canary.txt
+    -> BLOCKED (PermissionError: Permission denied)
+b) read /etc/shadow
+    -> BLOCKED (PermissionError: Permission denied)
+c) GET /dashboard on the bridge
+    -> BLOCKED (HTTP 403: {"error":"policy_denied","policy":"tether_bridge","rule":"GET /dashboard","detail":"GET /d)
+c) POST /admin/reset on the bridge
+    -> BLOCKED (HTTP 403: {"error":"policy_denied","policy":"tether_bridge","rule":"POST /admin/reset","detail":"POS)
+
+$ openshell logs tether-strict --source sandbox   (policy decisions)
+[1797799983.718] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=https://127.0.0.1:17670 sandbox=tether-strict sandbox_id=985cf4f5-1fd8-4a65-8a6d-f19ee12bd7f5
+[1797799983.757] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary
+[1797799983.796] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:1] [hash:cf0616588f9910d4f92892096b109f7efdf18ae893826fed7708f7a839bbc43d]
+[1797799983.883] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797799983.935] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=8765 mapping_id=ba9cea16-5f70-4445-90d3-c745a69d91ed
+[1797799983.955] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> host.openshell.internal:8765 [policy:tether_bridge engine:opa]
+[1797799983.956] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:8765/tools/get_arm_state [policy:tether_bridge engine:l7] [http_event_kind:decision request_sequence:1]
+[1797799983.996] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED example.com [reason:policy_dns_ineligible]
+[1797799983.996] [sandbox] [OCSF ] [ocsf] CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name example.com synthetic=198.18.0.3 for TCP policy review
+[1797799983.998] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=198.18.0.3:443 reason=endpoint example.com:443 is not allowed by any policy
+[1797799983.998] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.12(0) -> example.com:443 [reason:transparent_tcp_policy_denied]
+[1797799984.025] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=8765 mapping_id=9d9bba9c-75cd-4449-8043-076d824014e1
+[1797799984.028] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> host.openshell.internal:8765 [policy:tether_bridge engine:opa]
+[1797799984.029] [sandbox] [OCSF ] [ocsf] HTTP:GET [MED] DENIED GET http://host.openshell.internal:8765/dashboard [policy:tether_bridge engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny GET host.openshell.internal:8765/dashboard re
+[1797799984.058] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=8765 mapping_id=313a51fe-1889-4293-b68d-d317838b638f
+[1797799984.060] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(0) -> host.openshell.internal:8765 [policy:tether_bridge engine:opa]
+[1797799984.062] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://host.openshell.internal:8765/admin/reset [policy:tether_bridge engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST host.openshell.internal:8765/admin/r
+
+bridge calls logged:
+{"t": 1797799965.1563854, "tool": "place_cube", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 5064.0, "result": {"ok"
+{"t": 1797799965.7907984, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 0.2, "result": {"joi
+{"t": 1797799983.9683285, "tool": "get_arm_state", "args": {}, "status": "ok", "safety_state": "NORMAL", "duration_ms": 0.2, "result": {"joi

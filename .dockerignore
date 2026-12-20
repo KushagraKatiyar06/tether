@@ -1,0 +1,7 @@
+# Allow-list: only what the agent image needs. Never .env or logs.
+*
+!agent/pyproject.toml
+!agent/tether_agent
+!config/agent.yaml
+!scripts/attack_demo.py
+**/__pycache__
