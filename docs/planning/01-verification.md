@@ -94,13 +94,13 @@ The "Expected" lines are what the planner *believes* as of December 2026. Treat 
   - Whether it may be used for personal portfolio projects (check UF's terms).
   - The exact hostname for the OpenShell policy allow list.
 - **Quick test (in the agent venv, with the key from an env var):** send one chat completion with one dummy tool, and check that the reply contains a `tool_calls` entry.
-- **Result:** From the docs. **No API call has been made yet** (that needs your key; do it in M4).
+- **Result:** From the docs, then tested with a real call on 2026-12-20: `gpt-oss-120b` returned a correct `tool_calls` entry (function `get_weather`, arguments `{"city": "Gainesville, FL"}`) in 0.9 s, 255 tokens. The key can see 16 models, including `gpt-oss-120b`, `gpt-oss-20b`, `llama-3.3-70b-instruct` and `nemotron-3-super-120b-a12b`.
   - **Base URL:** `https://api.navigator.ai.ufl.edu/v1`. The docs moved, and the address the planner expected is the old one.
   - **Policy allow-list host:** `api.navigator.ai.ufl.edu`, port 443.
   - **Who:** any UF student, faculty or staff member can make a personal key, for **locally hosted models only**. Cloud models (Claude, GPT, Gemini) need an approved team.
   - **Tool calling:** "support varies by model". The docs' example uses `gpt-oss-120b` and says it supports function calling. That is our first choice; the others are unconfirmed.
-  - **Cost and limits:** $100 per month of local-model credit per personal key, but a new key defaults to a $25 budget per 30 days and expires after 90 days. `gpt-oss-120b` costs $0.06 / $0.15 per million tokens. No numeric rate limit is published; check the key's detail page. A 429 can mean rate limit (retry) or budget used up (do not retry).
-  - **Personal portfolio use:** not addressed directly. UF's Acceptable Use Policy permits *incidental personal use* that does not use significant resources, and forbids use for personal commercial purposes or financial gain. This is a judgement for you (see D14).
+  - **Cost and limits:** $100 per month of local-model credit per personal key, but a new key defaults to a $25 budget per 30 days and expires after 90 days. `gpt-oss-120b` costs $0.06 / $0.15 per million tokens. No numeric rate limit is published, and the API does not expose it to the key (`/key/info` gave 403); it is on the key's page in the portal. Not yet read. A 429 can mean rate limit (retry) or budget used up (do not retry).
+  - **Personal portfolio use:** not addressed directly. UF's Acceptable Use Policy permits *incidental personal use* that does not use significant resources, and forbids use for personal commercial purposes or financial gain. The owner confirmed they are allowed to use the key (D14).
 - **Source / date:** https://docs.navigator.ai.ufl.edu/docs/toolkit/ (getting-started, access, faq, policies) and /docs/toolkit/capabilities (function calling), /docs/navigator_models/; https://policy.ufl.edu/policy/acceptable-use-policy/. Checked 2026-12-20.
 
 ## V6. Headless MuJoCo rendering in WSL2 (added)

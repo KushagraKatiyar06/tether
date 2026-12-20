@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = [
     "openai",
     "httpx",
+    "pyyaml",
 ]
 
 [project.optional-dependencies]

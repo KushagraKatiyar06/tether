@@ -2,7 +2,7 @@
 
 An AI agent controls a simulated robot arm from inside a deny-by-default sandbox. A camera-based safety gate stops the arm when a person enters its zone, and every blocked action is logged.
 
-**That is the goal, not the current state.** Everything is simulated, and so far only the planning, a skeleton, the tools and the simulation node exist. The safety design is *inspired by* NVIDIA's Halos Outside-In idea of using external cameras; no Halos software is used.
+**That is the goal, not the current state.** Everything is simulated, and so far only the planning, the simulation, the Tool Bridge and the AI agent exist, with no safety gate or sandbox yet. The safety design is *inspired by* NVIDIA's Halos Outside-In idea of using external cameras; no Halos software is used.
 
 ## Status
 
@@ -38,6 +38,23 @@ An AI agent controls a simulated robot arm from inside a deny-by-default sandbox
 - **Temporary:** there is no safety gate yet, so commands are published straight to `/arm_cmd_gated` (until M5).
 - **What did not work:** the WSL2 clock steps backwards about every half minute, which froze the node's timers for about 0.7 s. The node now uses a steady clock. Message timestamps still use the wall clock (see `docs/planning/06-risks.md`, R10).
 
+### M3: the Tool Bridge
+
+- **What works:** a web server with the five tools, a bearer token, limit checks with clear errors, and one JSON log line per call. A script using only `curl` put the cube on the pad in **10 of 10** runs, with the cube's start moved by up to 2 cm each time. 27 bridge tests pass. Real output: [`docs/m3_proof.txt`](docs/m3_proof.txt).
+
+  ![Cube on the green pad after a scripted run](docs/m3_placed.png)
+
+- **How to run it:** build the sim (see M2), then `bash scripts/m3_proof.sh`. By hand, in two terminals after `source scripts/env.sh`: `ros2 run arm_sim arm_sim_node`, and `export TETHER_BRIDGE_TOKEN=$(openssl rand -hex 24); PYTHONPATH=bridge:$PYTHONPATH bridge/.venv/bin/python -m tether_bridge`. Tests: `bridge/.venv/bin/python -m pytest bridge/tests`.
+- **Limits:** the cube's position comes straight from the simulator, not from the camera. There is no safety gate yet (M5), so `safety_state` reads `UNKNOWN`.
+- **What did not work:** the planned 9 cm approach height is out of reach with the gripper pointing down; it is 5 cm.
+
+### M4: the agent
+
+- **What works:** `python -m tether_agent "put the cube on the green pad"` calls UF NaviGator (`gpt-oss-120b`), which uses the five bridge tools. The core files (`llm.py`, `tools.py`, `loop.py`) total 161 lines. In a batch of **10 runs**, each starting with a reset, the cube was on the pad after **10 of 10**, as judged by the bridge, not by the model. Each run took about 15 s and 4 model calls. Output: [`docs/m4_batch.txt`](docs/m4_batch.txt), [`docs/m4_batch.jsonl`](docs/m4_batch.jsonl). 13 agent tests pass, using a fake model.
+- **How to run it:** put the key in `.env` (git-ignored; see `config/agent.yaml` and `.env` names `TETHER_LLM_*`). Start the sim and bridge (see M3), then, in a shell **without** ROS: `export TETHER_BRIDGE_TOKEN=...; agent/.venv/bin/python -m tether_agent "put the cube on the green pad"`. Whole batch: `bash scripts/m4_proof.sh batch 10`. Tests: `agent/.venv/bin/python -m pytest agent/tests`.
+- **Read this score carefully:** the task is easy by design. The bridge's `pick_cube` and `place_cube` do the hard work, so the model only has to call them in order. The 10 of 10 mostly measures those two tools, plus the model's reliability at calling them. It does not show the agent can plan arm movements.
+- **Not done:** no screen recording, only the terminal output. The rate limits on the key were not read (the portal shows them); no rate-limit errors occurred.
+
 ## Verification results
 
 Checked on 2026-12-20. Details and sources: [`docs/planning/01-verification.md`](docs/planning/01-verification.md).
@@ -48,5 +65,5 @@ Checked on 2026-12-20. Details and sources: [`docs/planning/01-verification.md`]
 | Robot model | SO-101 from mujoco_menagerie (Apache-2.0); loads and steps in MuJoCo 4.2.0 |
 | OpenShell | v0.1.13 docs read; WSL2 is experimental; not installed yet |
 | Agent runtime | Our own Python agent in a custom image (to be proven in M6) |
-| Model API | UF NaviGator, OpenAI-compatible; not called yet |
+| Model API | UF NaviGator, OpenAI-compatible; `gpt-oss-120b` makes tool calls correctly |
 | Headless rendering | `egl` on the GPU; needs the settings in `scripts/env.sh` |

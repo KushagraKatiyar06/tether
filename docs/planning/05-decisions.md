@@ -61,4 +61,10 @@ Each entry: what was decided, why, and who decided. The coding agent must not re
 - **Risk:** OpenShell lists WSL2 only with Docker Desktop (experimental). If it fails in M6, see `06-risks.md` R1.
 
 ## D14 — Using a UF NaviGator key for a personal portfolio project
-- **Status:** OPEN. The owner decides before M4. See V5.
+- **Decided by:** owner, 2026-12-20: they are allowed to use their UF NaviGator key for this project.
+- **What:** NaviGator, model `gpt-oss-120b`. The key lives only in the git-ignored `.env` (the owner pasted it in chat once, so it is also in this session's transcript).
+
+## D15 — Bridge behaviour before the safety gate exists
+- **Decided by:** the coding agent in M3, following the plan's M2 note. The owner may override.
+- **What:** `config/bridge.yaml` sends commands to `/arm_cmd_gated` (becomes `/arm_cmd` in M5). `safety_state` reads `UNKNOWN` because nothing publishes it yet.
+- **Also:** `/sim/reset` now moves the cube by up to 2 cm (seeded), so repeated runs are not identical. `/admin/reset` needs the token too.
