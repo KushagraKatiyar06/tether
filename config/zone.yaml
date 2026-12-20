@@ -1,0 +1,10 @@
+# Placeholders in image pixels (320x240). Tuned in M5.
+danger:  {x: 100, y: 60, w: 120, h: 120}
+warning: {x: 70, y: 30, w: 180, h: 180}
+# Red wraps around the hue circle, so it needs two bands.
+intruder_hsv:
+  - {lower: [0, 120, 70], upper: [10, 255, 255]}
+  - {lower: [170, 120, 70], upper: [180, 255, 255]}
+min_area_px: 30
+clear_time_s: 2.0
+vision_timeout_s: 0.5

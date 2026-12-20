@@ -1,0 +1,14 @@
+# Placeholders, confirmed in M1/M2.
+timestep_s: 0.002
+joint_state_hz: 50
+cube_pose_hz: 10
+camera: {width: 320, height: 240, hz: 10}
+model_path: ros2_ws/src/arm_sim/models/so101/scene.xml
+intruder_path: []   # waypoints, defined in M2
+smoke:                    # settings for scripts/m1_smoke.py
+  period_s: 4.0           # one sine wave per joint
+  duration_s: 9.0         # just over two periods
+  amplitude_fraction: 0.4 # of half the joint range
+  image: {width: 640, height: 480, path: docs/m1_render.png}
+  camera: {azimuth: 140, elevation: -25, distance: 0.9, lookat: [0.1, 0.0, 0.15]}
+  bench_frames: 100

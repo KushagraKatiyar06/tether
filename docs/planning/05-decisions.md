@@ -49,3 +49,16 @@ Each entry: what was decided, why, and who decided. The coding agent must not re
 ## D11 — Cube pose comes from the simulator (ground truth) in v1
 - **Decided by:** planner (Opus).
 - **Why:** Scope. Perception for grasping is not what this project demonstrates. The README must say this honestly.
+
+## D12 — Arm model: SO-101 from mujoco_menagerie
+- **Decided by:** the V2 decision rule, 2026-12-20.
+- **What:** `robotstudio_so101` (Apache-2.0). It loads in MuJoCo and matches the owner's past hardware.
+
+## D13 — How to get Docker on Windows 10 Home
+- **Decided by:** owner, 2026-12-20.
+- **What:** Docker Engine (from Docker's apt repository) inside the WSL2 Ubuntu. No Docker Desktop.
+- **Why:** Docker Desktop does not list Windows Home. This also saves RAM.
+- **Risk:** OpenShell lists WSL2 only with Docker Desktop (experimental). If it fails in M6, see `06-risks.md` R1.
+
+## D14 — Using a UF NaviGator key for a personal portfolio project
+- **Status:** OPEN. The owner decides before M4. See V5.

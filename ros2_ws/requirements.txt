@@ -1,0 +1,6 @@
+# Installed into ros2_ws/.venv (created with --system-site-packages)
+mujoco>=3.1.6
+numpy<2  # ROS Jazzy's cv_bridge is built against NumPy 1.x; confirm in M1
+opencv-python-headless<4.12
+pyyaml
+pytest

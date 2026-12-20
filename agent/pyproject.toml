@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tether-agent"
+version = "0.0.0"
+description = "tether agent (no ROS)"
+requires-python = ">=3.11"
+dependencies = [
+    "openai",
+    "httpx",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools]
+packages = ["tether_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

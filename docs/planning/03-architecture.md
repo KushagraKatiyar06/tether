@@ -162,7 +162,7 @@ The spec says `/zone_occupancy` is a bool. We need a second level (`near`) for S
 - `kinematics.py`: damped least-squares IK using MuJoCo's Jacobian on a *separate, read-only* copy of the same MJCF. No physics stepping, so the bridge never touches the live simulation.
 
 ### agent
-- `llm.py`: a `ChatProvider` protocol with one method, `complete(messages, tools) -> reply`. The implementation `OpenAICompatibleProvider` reads `TETHER_LLM_BASE_URL`, `TETHER_LLM_MODEL` and `TETHER_LLM_API_KEY` from the environment. NaviGator is just configuration; swapping providers needs no code change.
+- `llm.py`: a `ChatProvider` protocol with one method, `complete(messages, tools) -> reply`. The implementation `OpenAICompatibleProvider` reads `TETHER_LLM_BASE_URL`, `TETHER_LLM_MODEL` and `TETHER_LLM_API_KEY` from the environment. The NaviGator base URL (V5) is just configuration; swapping providers needs no code change.
 - `tools.py`: JSON schemas for the five tools, and `call_tool(name, args)`, which POSTs to `TETHER_BRIDGE_URL` with the bearer token. These are the agent's only outside contacts.
 - `loop.py`: system prompt + user task → model → run the tool calls → feed results back. Stop on a final answer, after `max_steps` (for example 15), or on repeated errors. On `safety_stop`, wait and retry (bounded).
 - The agent never imports ROS, never opens files outside its working dir, and never runs a shell.

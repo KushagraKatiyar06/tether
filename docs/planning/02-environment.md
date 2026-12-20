@@ -2,7 +2,7 @@
 
 Target machine: Windows 10 Home 19045, i7-9700F (8 cores, 8 threads), RTX 2070 Super (8 GB VRAM, driver 596.49), 16 GB RAM.
 
-State on 2026-12-20: **WSL2 is not installed, and Docker is not installed.** Windows Python is 3.14. We do not use it for this project; everything runs inside Ubuntu.
+State on 2026-12-20 (M1): **Ubuntu 24.04 on WSL2, uv, ROS 2 Jazzy, Docker Engine 29.10.2 and the three venvs are installed. `.wslconfig` is applied (9.7 GB RAM, 6 CPUs, 8 GB swap).**
 
 > Commands marked `(PowerShell)` run in Windows. Everything else runs in the Ubuntu terminal.
 > Confirm the version-specific commands (Ubuntu version, ROS distro, OpenShell install) against `01-verification.md` before running them.
@@ -78,11 +78,11 @@ Test it: in terminal A, run `ros2 run demo_nodes_py talker`. In terminal B, run 
 
 `ros-base` is enough. We do not need the full desktop. `rqt_image_view` is for viewing camera topics.
 
-## Step 7 — Docker Desktop (version 28 or newer)
+## Step 7 — Docker Engine inside Ubuntu (version 28 or newer, decision D13)
 
-1. Install Docker Desktop for Windows. Choose the WSL2 backend.
-2. In Settings → Resources → WSL Integration, enable the Ubuntu distro.
-3. Check inside Ubuntu: `docker version` (both Server and Client must be **28 or newer**), and `docker run --rm hello-world`.
+1. Follow https://docs.docker.com/engine/install/ubuntu/ (Docker's apt repository). Do not use the Docker snap.
+2. `sudo usermod -aG docker $USER`, then restart WSL. Members of this group effectively have root inside Ubuntu.
+3. Check: `docker version` (both Server and Client must be **28 or newer**) and `docker run --rm hello-world`.
 
 Docker is used **only** for OpenShell (decision D2). ROS does not run in Docker.
 

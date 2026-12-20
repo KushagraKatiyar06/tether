@@ -16,3 +16,8 @@ ros2_ws/log/
 logs/
 .env
 *.key
+.env.*
+
+# Tool caches
+.ruff_cache/
+MUJOCO_LOG.TXT

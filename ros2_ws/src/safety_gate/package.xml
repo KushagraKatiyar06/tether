@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>safety_gate</name>
+  <version>0.0.0</version>
+  <description>tether: stops or slows the arm</description>
+  <maintainer email="owner@example.com">tether owner</maintainer>
+  <license>TODO</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>tether_interfaces</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

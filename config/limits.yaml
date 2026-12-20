@@ -1,0 +1,12 @@
+# Joint ranges (rad) from the SO-101 MJCF (ros2_ws/src/arm_sim/models/so101/so101.xml).
+# Speeds are our own starting values, tuned later.
+joints:
+  shoulder_pan:  {min: -1.91986, max: 1.91986}
+  shoulder_lift: {min: -1.74533, max: 1.74533}
+  elbow_flex:    {min: -1.69, max: 1.69}
+  wrist_flex:    {min: -1.65806, max: 1.65806}
+  wrist_roll:    {min: -2.74385, max: 2.84121}
+  gripper:       {min: -0.17453, max: 1.74533}
+max_speed: 1.5      # rad/s, the bridge rejects above this
+default_speed: 0.8  # rad/s
+slowed_speed: 0.2   # rad/s, safety gate cap in SLOWED
