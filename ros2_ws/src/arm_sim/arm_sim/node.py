@@ -105,6 +105,8 @@ class ArmSimNode(Node):
 
     def on_reset(self, _request, response):
         self.core.reset()
+        x, y, _ = self.core.cube_pose()[0]
+        self.get_logger().info(f"reset: cube at x={x:.3f} y={y:.3f}")
         response.success, response.message = True, "simulation reset"
         return response
 
