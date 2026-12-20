@@ -19,7 +19,7 @@ def main():
     root = Path(os.environ["TETHER_ROOT"])
     config = yaml.safe_load((root / "config/bridge.yaml").read_text())
     limits = yaml.safe_load((root / "config/limits.yaml").read_text())
-    link = RosLink(config["command_topic"])
+    link = RosLink(config["command_topic"], config["safety_heartbeat_max_s"])
     kinematics = Kinematics(root / config["model_path"], config["ik"])
     controller = Controller(link, kinematics, config, limits)
     app = create_app(controller, link, token, root / config["log_path"])

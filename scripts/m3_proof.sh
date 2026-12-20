@@ -4,13 +4,10 @@
 cd "$(dirname "$0")/.." && source scripts/env.sh
 export TETHER_BRIDGE_TOKEN="$(openssl rand -hex 24)"   # throwaway, never printed
 tmp="$(mktemp -d)"
-ros2_ws/install/arm_sim/lib/arm_sim/arm_sim_node >"$tmp/sim.log" 2>&1 &
-sim_pid=$!
-PYTHONPATH="bridge:$PYTHONPATH" bridge/.venv/bin/python -m tether_bridge >"$tmp/bridge.log" 2>&1 &
-bridge_pid=$!
-trap 'kill -INT $bridge_pid $sim_pid 2>/dev/null; wait $bridge_pid $sim_pid 2>/dev/null' EXIT
-for _ in $(seq 50); do curl -s -o /dev/null 127.0.0.1:8765 && break; sleep 0.2; done
-sleep 2
+bash scripts/run_all.sh >"$tmp/run_all.out" 2>&1 &
+trap 'kill $(jobs -p) 2>/dev/null; wait' EXIT
+for _ in $(seq 90); do grep -q 'system ready' "$tmp/run_all.out" && break; sleep 0.5; done
+grep -q 'system ready' "$tmp/run_all.out" || { cat "$tmp/run_all.out"; exit 1; }
 url=http://127.0.0.1:8765
 auth="Authorization: Bearer $TETHER_BRIDGE_TOKEN"
 json='Content-Type: application/json'
@@ -30,5 +27,5 @@ python scripts/save_camera_frame.py docs/m3_placed.png
 echo; echo '$ head -n 3 logs/tool_calls.jsonl (this run)'
 tail -n +"$(grep -n '"unauthorized"' logs/tool_calls.jsonl | tail -1 | cut -d: -f1)" \
   logs/tool_calls.jsonl | head -n 4
-echo; echo '$ (cube start positions, from the sim log)'; grep -o 'reset: cube at.*' "$tmp/sim.log"
-echo; echo '$ (sim and bridge warnings)'; grep -hE 'WARN|ERROR|Traceback' "$tmp/sim.log" "$tmp/bridge.log" || echo none
+echo; echo '$ (cube start positions, from the sim log)'; grep -o 'reset: cube at.*' logs/arm_sim.log
+echo; echo '$ (sim and bridge warnings)'; grep -hE 'WARN|ERROR|Traceback' logs/arm_sim.log logs/bridge.log || echo none

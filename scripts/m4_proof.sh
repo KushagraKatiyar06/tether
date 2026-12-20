@@ -6,12 +6,10 @@ cd "$(dirname "$0")/.."
 export TETHER_BRIDGE_TOKEN="$(openssl rand -hex 24)"   # throwaway, never printed
 tmp="$(mktemp -d)"
 (
-  source scripts/env.sh
-  ros2_ws/install/arm_sim/lib/arm_sim/arm_sim_node >"$tmp/sim.log" 2>&1 &
-  PYTHONPATH="bridge:$PYTHONPATH" bridge/.venv/bin/python -m tether_bridge >"$tmp/bridge.log" 2>&1 &
-  trap 'kill -INT $(jobs -p) 2>/dev/null; wait' EXIT
-  for _ in $(seq 50); do curl -s -o /dev/null 127.0.0.1:8765 && break; sleep 0.2; done
-  sleep 2
+  bash scripts/run_all.sh >"$tmp/run_all.out" 2>&1 &
+  trap 'kill $(jobs -p) 2>/dev/null; wait' EXIT
+  for _ in $(seq 90); do grep -q 'system ready' "$tmp/run_all.out" && break; sleep 0.5; done
+  grep -q 'system ready' "$tmp/run_all.out" || { cat "$tmp/run_all.out"; exit 1; }
   # the agent: no ROS in this environment (spec section 4)
   env -u PYTHONPATH -u AMENT_PREFIX_PATH -u VIRTUAL_ENV bash -c '
     case "$0" in
@@ -19,5 +17,5 @@ tmp="$(mktemp -d)"
               agent/.venv/bin/python -m tether_agent "put the cube on the green pad" ;;
       batch)  agent/.venv/bin/python scripts/batch_run.py --n "$1" ;;
     esac' "$1" "${2:-10}"
-  echo; echo "\$ (sim and bridge warnings)"; grep -hE 'WARN|ERROR|Traceback' "$tmp/sim.log" "$tmp/bridge.log" || echo none
+  echo; echo "\$ (sim and bridge warnings)"; grep -hE 'WARN|ERROR|Traceback' logs/arm_sim.log logs/bridge.log logs/vision_monitor.log logs/safety_gate.log || echo none
 )

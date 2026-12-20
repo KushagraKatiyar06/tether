@@ -1,0 +1,58 @@
+[
+ {
+  "frame_to_gate_ms": 1.8,
+  "frame_to_still_ms": 87.8,
+  "drift_after_stop_rad": 0.00052
+ },
+ {
+  "skipped": "arm was not moving fast when the frame was taken"
+ },
+ {
+  "frame_to_gate_ms": 1.9,
+  "frame_to_still_ms": 147.0,
+  "drift_after_stop_rad": 7e-05
+ },
+ {
+  "frame_to_gate_ms": 2.0,
+  "frame_to_still_ms": 84.7,
+  "drift_after_stop_rad": 0.00059
+ },
+ {
+  "frame_to_gate_ms": 1.9,
+  "frame_to_still_ms": 83.2,
+  "drift_after_stop_rad": 0.0002
+ },
+ {
+  "frame_to_gate_ms": 2.7,
+  "frame_to_still_ms": 140.8,
+  "drift_after_stop_rad": 4e-05
+ },
+ {
+  "frame_to_gate_ms": 1.8,
+  "frame_to_still_ms": 142.0,
+  "drift_after_stop_rad": 6e-05
+ },
+ {
+  "frame_to_gate_ms": 1.7,
+  "frame_to_still_ms": 38.2,
+  "drift_after_stop_rad": 0.00177
+ },
+ {
+  "frame_to_gate_ms": 1.8,
+  "frame_to_still_ms": 60.7,
+  "drift_after_stop_rad": 0.00074
+ },
+ {
+  "frame_to_gate_ms": 2.6,
+  "frame_to_still_ms": 105.6,
+  "drift_after_stop_rad": 0.00011
+ },
+ {
+  "skipped": "arm was not moving fast when the frame was taken"
+ },
+ {
+  "frame_to_gate_ms": 2.0,
+  "frame_to_still_ms": 84.9,
+  "drift_after_stop_rad": 0.00016
+ }
+]

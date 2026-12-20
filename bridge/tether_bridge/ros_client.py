@@ -13,12 +13,13 @@ from tether_bridge.controller import Snapshot, Unavailable
 
 
 class RosLink:
-    def __init__(self, command_topic):
+    def __init__(self, command_topic, heartbeat_max_s=3.0):
+        self.heartbeat_max_s = heartbeat_max_s
         rclpy.init()
         self.node = rclpy.create_node("tether_bridge")
         self.lock = threading.Lock()
         self.joints, self.joints_at, self.cube = None, 0.0, None
-        self.safety_state = "UNKNOWN"
+        self.safety_raw, self.safety_at = "UNKNOWN", 0.0
         self.publisher = self.node.create_publisher(JointState, command_topic, 10)
         self.node.create_subscription(JointState, "/joint_states", self._on_joints, 10)
         self.node.create_subscription(PoseStamped, "/cube_pose", self._on_cube, 10)
@@ -43,7 +44,13 @@ class RosLink:
             self.cube = ((p.x, p.y, p.z), (q.w, q.x, q.y, q.z))
 
     def _on_safety(self, message):
-        self.safety_state = message.data
+        self.safety_raw, self.safety_at = message.data, time.monotonic()
+
+    @property
+    def safety_state(self):
+        """The gate's state, or UNKNOWN if it has gone quiet. Never a stale "NORMAL"."""
+        fresh = time.monotonic() - self.safety_at <= self.heartbeat_max_s
+        return self.safety_raw if fresh else "UNKNOWN"
 
     def snapshot(self):
         with self.lock:

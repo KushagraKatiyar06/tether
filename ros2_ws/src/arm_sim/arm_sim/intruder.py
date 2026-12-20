@@ -1,4 +1,4 @@
-"""Scripted intruder: a point that walks a list of waypoints inwards, or back out."""
+"""Scripted intruder: a point that walks a list of waypoints inwards, back out, or waits."""
 import math
 
 
@@ -16,16 +16,22 @@ class IntruderPath:
 
     def reset(self):
         self.travelled = 0.0
-        self.heading_in = False
+        self.direction = 0   # +1 inwards, -1 outwards, 0 waiting
 
     def command(self, word):
-        if word not in ("enter", "exit", "toggle"):
-            raise ValueError(f"unknown intruder command {word!r}; use enter, exit or toggle")
-        self.heading_in = not self.heading_in if word == "toggle" else word == "enter"
+        if word not in ("enter", "exit", "toggle", "halt", "jump"):
+            raise ValueError(f"unknown intruder command {word!r}; "
+                             "use enter, exit, toggle, halt or jump")
+        if word == "jump":   # appears at the deepest point at once: a hand darting in
+            self.travelled, self.direction = self.total, 0
+        elif word == "toggle":
+            self.direction = -1 if self.direction > 0 else 1
+        else:
+            self.direction = {"enter": 1, "exit": -1, "halt": 0}[word]
 
     def advance(self, dt):
         """Move for dt seconds and return the new position."""
-        step = self.speed * dt if self.heading_in else -self.speed * dt
+        step = self.direction * self.speed * dt
         self.travelled = min(max(self.travelled + step, 0.0), self.total)
         return self.position()
 

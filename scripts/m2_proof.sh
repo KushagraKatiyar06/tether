@@ -6,7 +6,7 @@ tmp="$(mktemp -d)"
 arm_sim_exe=${ARM_SIM_EXE:-ros2_ws/install/arm_sim/lib/arm_sim/arm_sim_node}
 "$arm_sim_exe" >"$tmp/node.log" 2>&1 &
 node_pid=$!
-trap 'kill -INT $node_pid 2>/dev/null; wait $node_pid 2>/dev/null' EXIT
+trap 'kill $node_pid 2>/dev/null; wait $node_pid 2>/dev/null' EXIT
 sleep 3
 
 run() { echo; echo "\$ $*"; [ -n "$ARM_SIM_EXE" ] && echo "at=$(date +%s.%N)"; "$@" 2>&1; }

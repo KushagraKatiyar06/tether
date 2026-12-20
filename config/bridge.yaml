@@ -1,7 +1,7 @@
 server: {host: 0.0.0.0, port: 8765}
-# Until the safety gate exists (M5) the bridge publishes straight to the sim.
-# In M5 this becomes /arm_cmd.
-command_topic: /arm_cmd_gated
+# The bridge only ever talks to the safety gate; the gate talks to the sim.
+command_topic: /arm_cmd
+safety_heartbeat_max_s: 3.0   # the gate publishes every 1 s; older than this means UNKNOWN
 log_path: logs/tool_calls.jsonl
 model_path: ros2_ws/src/arm_sim/models/so101/tether_scene.xml   # read-only copy, never stepped
 

@@ -2,7 +2,7 @@
 
 An AI agent controls a simulated robot arm from inside a deny-by-default sandbox. A camera-based safety gate stops the arm when a person enters its zone, and every blocked action is logged.
 
-**That is the goal, not the current state.** Everything is simulated, and so far only the planning, the simulation, the Tool Bridge and the AI agent exist, with no safety gate or sandbox yet. The safety design is *inspired by* NVIDIA's Halos Outside-In idea of using external cameras; no Halos software is used.
+**That is the goal, not the current state.** Everything is simulated, and so far only the planning, the simulation, the Tool Bridge, the AI agent and the safety gate exist, with no sandbox yet. The safety design is *inspired by* NVIDIA's Halos Outside-In idea of using external cameras; no Halos software is used.
 
 ## Status
 
@@ -45,7 +45,7 @@ An AI agent controls a simulated robot arm from inside a deny-by-default sandbox
   ![Cube on the green pad after a scripted run](docs/m3_placed.png)
 
 - **How to run it:** build the sim (see M2), then `bash scripts/m3_proof.sh`. By hand, in two terminals after `source scripts/env.sh`: `ros2 run arm_sim arm_sim_node`, and `export TETHER_BRIDGE_TOKEN=$(openssl rand -hex 24); PYTHONPATH=bridge:$PYTHONPATH bridge/.venv/bin/python -m tether_bridge`. Tests: `bridge/.venv/bin/python -m pytest bridge/tests`.
-- **Limits:** the cube's position comes straight from the simulator, not from the camera. There is no safety gate yet (M5), so `safety_state` reads `UNKNOWN`.
+- **Limits:** the cube's position comes straight from the simulator, not from the camera. These numbers were measured before the safety gate existed (M5); `scripts/m3_proof.sh` now starts the whole system.
 - **What did not work:** the planned 9 cm approach height is out of reach with the gripper pointing down; it is 5 cm.
 
 ### M4: the agent
@@ -54,6 +54,28 @@ An AI agent controls a simulated robot arm from inside a deny-by-default sandbox
 - **How to run it:** put the key in `.env` (git-ignored; see `config/agent.yaml` and `.env` names `TETHER_LLM_*`). Start the sim and bridge (see M3), then, in a shell **without** ROS: `export TETHER_BRIDGE_TOKEN=...; agent/.venv/bin/python -m tether_agent "put the cube on the green pad"`. Whole batch: `bash scripts/m4_proof.sh batch 10`. Tests: `agent/.venv/bin/python -m pytest agent/tests`.
 - **Read this score carefully:** the task is easy by design. The bridge's `pick_cube` and `place_cube` do the hard work, so the model only has to call them in order. The 10 of 10 mostly measures those two tools, plus the model's reliability at calling them. It does not show the agent can plan arm movements.
 - **Not done:** no screen recording, only the terminal output. The rate limits on the key were not read (the portal shows them); no rate-limit errors occurred.
+
+### M5: vision monitor and safety gate
+
+- **What works:** a camera-based gate. The red ball is found by colour in each camera frame. The safety gate then lets commands through (NORMAL), caps the arm at 0.2 rad/s (SLOWED) or holds it still (STOPPED). It resumes after the zone has been clear for 2 s. If the camera goes quiet for 0.5 s, it stops the arm. Everything starts with `scripts/run_all.sh`.
+- **Slow, stop, resume** ([clip](docs/m5_clip.mp4), measured by `scripts/m5_demo.py`): the arm ran at a median of 0.800 rad/s, then 0.200 when the ball entered the warning band, then 0.000 once it entered the danger zone. It moved again 2.02 s after the ball left.
+- **Stop delay** ([`docs/m5_latency.txt`](docs/m5_latency.txt)), worst case: the ball appears inside the zone while the arm sweeps at 1.0 rad/s. 10 valid intrusions out of 12:
+
+  | From the camera frame to... | Median | Max |
+  |---|---|---|
+  | the gate saying STOPPED | 2 ms | 3 ms |
+  | the arm's speed below 0.01 rad/s | 86 ms | 147 ms |
+
+  The arm moved at most 0.002 rad after stopping. These numbers start at the camera frame that first showed the ball inside the zone. They leave out the wait for that frame (up to 83 ms at 12 frames per second), so allow about 230 ms from the ball entering the zone to the arm standing still. The 2 skipped intrusions had the arm at rest already.
+- **The bridge obeys the gate** ([`docs/m5_bridge_check.txt`](docs/m5_bridge_check.txt)): with the ball in the zone, `pick_cube` returned `safety_stop`; after it left, `pick_cube` worked.
+- **Agent with the gate in the loop, no intruder** ([`docs/m5_batch.txt`](docs/m5_batch.txt)): cube on pad after **10 of 10** runs, about 15 s each.
+- **How to run it:** `export TETHER_BRIDGE_TOKEN=$(openssl rand -hex 24); bash scripts/run_all.sh`, then in a second terminal `source scripts/env.sh; python scripts/m5_demo.py`. Measurements: `bash scripts/m5_proof.sh latency 12`. Tests: 15 vision, 15 gate, 13 sim, 27 bridge, 13 agent.
+- **Limits you should know about:**
+  - The detector only looks for a red ball. It is not a person detector; the extension point for a learned detector is marked in `detector.py`.
+  - The ball in the simulation is the only thing that can trigger the gate. The zones are rectangles in the image.
+  - The warning band was widened from 30 to 50 px: at 30 px the arm was slowed for only 0.25 s, too short to show.
+  - Timestamps use the system clock, which in this WSL2 setup creeps and steps (`docs/planning/06-risks.md`, R10). The gate's own timers use a steady clock. The latency script drops an intrusion if the clock jumped more than 20 ms; a creep of a few ms may still bias the numbers slightly.
+- **What went wrong on the way:** a method I named `handle` replaced a ROS internal and crashed the gate at startup; stopping background jobs with an interrupt signal did not work, so old copies kept running and spoiled a measurement (now fixed, and that run was discarded).
 
 ## Verification results
 

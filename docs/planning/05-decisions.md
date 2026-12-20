@@ -68,3 +68,8 @@ Each entry: what was decided, why, and who decided. The coding agent must not re
 - **Decided by:** the coding agent in M3, following the plan's M2 note. The owner may override.
 - **What:** `config/bridge.yaml` sends commands to `/arm_cmd_gated` (becomes `/arm_cmd` in M5). `safety_state` reads `UNKNOWN` because nothing publishes it yet.
 - **Also:** `/sim/reset` now moves the cube by up to 2 cm (seeded), so repeated runs are not identical. `/admin/reset` needs the token too.
+
+## D16 — Warning band 50 px wide, and two extra intruder commands
+- **Decided by:** the coding agent in M5. The owner may override.
+- **What:** the warning rectangle is 50 px (12.5 cm) wider than the danger rectangle on each side. The intruder accepts `halt` (wait in place) and `jump` (appear at the deepest point at once).
+- **Why:** with 30 px the arm was slowed for only 0.25 s. `halt` lets the demo hold the ball in the band. `jump` gives the worst case for the stop delay, because the arm is at full speed when the ball arrives.

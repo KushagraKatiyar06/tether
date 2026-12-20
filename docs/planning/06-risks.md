@@ -41,4 +41,4 @@ Ordered by how likely they are to cost time.
 - **Cause (M3):** Windows reports its clock as not synchronized, about 0.49 s ahead of `ntp.ubuntu.com`. Ubuntu's clock creeps forward about 2% and `systemd-timesyncd` steps it back about 0.6 s at each 32 s poll. That Windows is what pushes it forward is inferred, not proven.
 - **Fix to try (on Windows):** sync the Windows clock and keep its time service on.
 - **Done:** `arm_sim` timers use the steady clock. Every later node must do the same, including the gate's vision timeout and clear timer.
-- **Still open (M5):** message stamps use the wall clock, so a step during a latency measurement gives a wrong number. Fix the time sync or measure with a steady clock before reporting latency.
+- **M5:** the gate's timers are steady. Message stamps still use the wall clock. `scripts/measure_latency.py` drops an intrusion if the clock jumped by more than 20 ms between the frame and the stop. The Windows clock fix has not been applied (during M5 it was about 1.3 s off).

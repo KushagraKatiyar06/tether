@@ -1,10 +1,14 @@
-# Placeholders in image pixels (320x240). Tuned in M5.
+# Image pixels, 320x240 (see the camera in config/sim.yaml). Tuned against real frames in M5.
 danger:  {x: 100, y: 60, w: 120, h: 120}
-warning: {x: 70, y: 30, w: 180, h: 180}
-# Red wraps around the hue circle, so it needs two bands.
+warning: {x: 50,  y: 10,  w: 220, h: 220}   # 50 px (12.5 cm) wider than danger on every side
+detector: color            # EXTENSION POINT: add a learned detector (e.g. YOLO) in detector.py
+# Red wraps around the hue circle, so it needs two bands. OpenCV hue runs 0-179.
 intruder_hsv:
   - {lower: [0, 120, 70], upper: [10, 255, 255]}
-  - {lower: [170, 120, 70], upper: [180, 255, 255]}
+  - {lower: [170, 120, 70], upper: [179, 255, 255]}
+morph_kernel_px: 3
 min_area_px: 30
 clear_time_s: 2.0
 vision_timeout_s: 0.5
+slowed_speed: 0.2          # rad/s cap while SLOWED
+event_log_path: logs/safety_events.jsonl

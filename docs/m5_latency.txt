@@ -1,0 +1,21 @@
+intrusion 1: {'frame_to_gate_ms': 1.8, 'frame_to_still_ms': 87.8, 'drift_after_stop_rad': 0.00052}
+intrusion 2: {'skipped': 'arm was not moving fast when the frame was taken'}
+intrusion 3: {'frame_to_gate_ms': 1.9, 'frame_to_still_ms': 147.0, 'drift_after_stop_rad': 7e-05}
+intrusion 4: {'frame_to_gate_ms': 2.0, 'frame_to_still_ms': 84.7, 'drift_after_stop_rad': 0.00059}
+intrusion 5: {'frame_to_gate_ms': 1.9, 'frame_to_still_ms': 83.2, 'drift_after_stop_rad': 0.0002}
+intrusion 6: {'frame_to_gate_ms': 2.7, 'frame_to_still_ms': 140.8, 'drift_after_stop_rad': 4e-05}
+intrusion 7: {'frame_to_gate_ms': 1.8, 'frame_to_still_ms': 142.0, 'drift_after_stop_rad': 6e-05}
+intrusion 8: {'frame_to_gate_ms': 1.7, 'frame_to_still_ms': 38.2, 'drift_after_stop_rad': 0.00177}
+intrusion 9: {'frame_to_gate_ms': 1.8, 'frame_to_still_ms': 60.7, 'drift_after_stop_rad': 0.00074}
+intrusion 10: {'frame_to_gate_ms': 2.6, 'frame_to_still_ms': 105.6, 'drift_after_stop_rad': 0.00011}
+intrusion 11: {'skipped': 'arm was not moving fast when the frame was taken'}
+intrusion 12: {'frame_to_gate_ms': 2.0, 'frame_to_still_ms': 84.9, 'drift_after_stop_rad': 0.00016}
+
+10 valid of 12 intrusions, 55 s
+frame_to_gate_ms: median 2  max 3  min 2 ms
+frame_to_still_ms: median 86  max 147  min 38 ms
+largest movement after stopping: 0.00177 rad
+saved logs/latency_20261220_153922.json
+
+$ (warnings and errors in the node logs)
+none
