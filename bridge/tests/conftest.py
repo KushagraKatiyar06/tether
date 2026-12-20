@@ -19,6 +19,10 @@ class FakeLink:
         self.cube = (0.22, 0.10, 0.0125)
         self.safety_state, self.age_s = "UNKNOWN", 0.0
         self.commands, self.resets = [], 0
+        self.frame = None
+
+    def latest_frame(self):
+        return self.frame
 
     def snapshot(self):
         return Snapshot(dict(self.positions), {n: 0.0 for n in self.positions}, self.age_s,

@@ -22,7 +22,8 @@ def main():
     link = RosLink(config["command_topic"], config["safety_heartbeat_max_s"])
     kinematics = Kinematics(root / config["model_path"], config["ik"])
     controller = Controller(link, kinematics, config, limits)
-    app = create_app(controller, link, token, root / config["log_path"])
+    app = create_app(controller, link, token, root / config["log_path"],
+                     root / config["safety_log_path"], config["dashboard"])
     try:
         uvicorn.run(app, **config["server"])
     finally:

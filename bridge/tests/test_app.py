@@ -69,3 +69,42 @@ def test_state_and_admin_reset(client, link):
     link.cube = (0.22, -0.10, 0.0125)
     assert post(client, "get_arm_state").json()["cube_on_pad"] is True
     assert client.post("/admin/reset", headers=AUTH).json() == {"ok": True} and link.resets == 1
+
+
+@pytest.fixture
+def dash(controller, link, tmp_path):
+    (tmp_path / "events.jsonl").write_text("".join(
+        json.dumps({"t": i, "event": "transition", "to": "STOPPED"}) + "\n" for i in range(30)) + "{half")
+    settings = {"jpeg_quality": 80, "events": 20, "calls": 10}
+    app = create_app(controller, link, "test-token", tmp_path / "calls.jsonl",
+                     tmp_path / "events.jsonl", settings)
+    return TestClient(app)
+
+
+def test_dashboard_page_is_static_and_holds_no_data(dash):
+    page = dash.get("/dashboard")
+    assert page.status_code == 200 and "tether" in page.text and "test-token" not in page.text
+
+
+@pytest.mark.parametrize("path", ["/frame.jpg", "/logs/recent"])
+def test_dashboard_data_needs_the_token(dash, path):
+    assert dash.get(path).status_code == 401
+    assert dash.get(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+def test_recent_logs_are_trimmed_and_skip_a_half_written_line(dash, link):
+    link.safety_state = "SLOWED"
+    post(dash, "get_arm_state")
+    data = dash.get("/logs/recent", headers=AUTH).json()
+    assert data["safety_state"] == "SLOWED"
+    assert [e["t"] for e in data["events"]] == list(range(10, 30))   # last 20
+    call = data["tool_calls"][-1]
+    assert call["tool"] == "get_arm_state" and "result" not in call and "args" not in call
+
+
+def test_frame_is_a_jpeg_or_503(dash, link):
+    assert dash.get("/frame.jpg", headers=AUTH).status_code == 503
+    link.frame = (4, 2, bytes(range(24)))
+    reply = dash.get("/frame.jpg", headers=AUTH)
+    assert reply.status_code == 200 and reply.content[:2] == b"\xff\xd8"
+    assert reply.headers["content-type"] == "image/jpeg"

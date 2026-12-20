@@ -3,6 +3,8 @@ server: {host: 0.0.0.0, port: 8765}
 command_topic: /arm_cmd
 safety_heartbeat_max_s: 3.0   # the gate publishes every 1 s; older than this means UNKNOWN
 log_path: logs/tool_calls.jsonl
+safety_log_path: logs/safety_events.jsonl   # written by the gate; read by the dashboard
+dashboard: {jpeg_quality: 80, events: 20, calls: 10}
 model_path: ros2_ws/src/arm_sim/models/so101/tether_scene.xml   # read-only copy, never stepped
 
 motion:

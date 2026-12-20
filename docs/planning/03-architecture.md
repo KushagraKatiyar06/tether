@@ -153,7 +153,7 @@ The spec says `/zone_occupancy` is a bool. We need a second level (`near`) for S
 | `POST /tools/pick_cube` | `{}` | `{ok, steps: [...], safety_state}` |
 | `POST /tools/place_cube` | `{}` | `{ok, cube_on_pad, safety_state}` |
 
-- Non-agent routes, which the strict policy blocks for the sandbox: `POST /admin/reset`, `GET /dashboard`, `GET /stream.mjpg`, `GET /logs/recent`.
+- Non-agent routes, which the strict policy blocks for the sandbox: `POST /admin/reset`, `GET /dashboard`, `GET /frame.jpg` (a polled JPEG, built in M7 instead of an MJPEG stream), `GET /logs/recent`.
 - Validation (Pydantic + `validation.py`): unknown joints, values outside `limits.yaml`, `speed` above `max_speed`, unreachable `xyz` (IK fails) → **422** with a human-readable message, for example `"shoulder_lift=2.9 rad exceeds max 1.92 rad"`. Rejections are logged like any other call.
 - If `safety_state == STOPPED`, motion tools return `{ok: false, error: "safety_stop"}` instead of hanging, so the agent can wait and retry.
 - Logging: one line per call to `logs/tool_calls.jsonl`:

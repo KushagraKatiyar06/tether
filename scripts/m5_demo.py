@@ -72,16 +72,16 @@ def main():
 
     # Pair every joint sample with the safety state announced just before it.
     state, samples, marks = "UNKNOWN", [], {}
-    for kind, wall, _raw, payload in probe.events:
+    for kind, _wall, stamp, payload in probe.events:  # stamp: monotonic, immune to clock steps
         if kind == "safety":
             state = payload
-            marks.setdefault(f"first {payload}", []).append(wall)
+            marks.setdefault(f"first {payload}", []).append(stamp)
         elif kind == "zone" and not payload.occupied and "first STOPPED" in marks:
-            marks.setdefault("zone clear after stop", []).append(wall)
+            marks.setdefault("zone clear after stop", []).append(stamp)
         elif kind == "joints":
-            samples.append((wall, state, max(abs(v) for v in payload.velocity)))
+            samples.append((stamp, state, max(abs(v) for v in payload.velocity)))
             if state != "STOPPED" and "zone clear after stop" in marks and samples[-1][2] > 0.05:
-                marks.setdefault("arm moving again", []).append(wall)
+                marks.setdefault("arm moving again", []).append(stamp)
 
     def speeds(name, settle_s=0.0):
         t0 = next((w for w, s, _ in samples if s == name), None)
@@ -95,9 +95,9 @@ def main():
         clear, moving = marks["zone clear after stop"][0], marks["arm moving again"][0]
         print(f"intruder out of the zone -> arm moving again: {moving - clear:.2f} s")
     changes, last = [], None
-    for kind, wall, _raw, payload in probe.events:
+    for kind, _wall, stamp, payload in probe.events:  # stamp: monotonic, immune to clock steps
         if kind == "safety" and payload != last:
-            changes.append((round(wall - probe.events[0][1], 2), payload))
+            changes.append((round(stamp - probe.events[0][2], 2), payload))
             last = payload
     print("state changes (s after the command):", changes)
     rclpy.shutdown()

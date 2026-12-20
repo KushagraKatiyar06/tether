@@ -5,7 +5,7 @@ import time
 import rclpy
 from geometry_msgs.msg import PoseStamped
 from rclpy.executors import ExternalShutdownException
-from sensor_msgs.msg import JointState
+from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 
@@ -24,6 +24,8 @@ class RosLink:
         self.node.create_subscription(JointState, "/joint_states", self._on_joints, 10)
         self.node.create_subscription(PoseStamped, "/cube_pose", self._on_cube, 10)
         self.node.create_subscription(String, "/safety_state", self._on_safety, 10)
+        self.frame = None
+        self.node.create_subscription(Image, "/vision_monitor/debug_image", self._on_frame, 1)
         self.reset_client = self.node.create_client(Trigger, "/sim/reset")
         self.thread = threading.Thread(target=self._spin, daemon=True)
         self.thread.start()
@@ -42,6 +44,13 @@ class RosLink:
         p, q = message.pose.position, message.pose.orientation
         with self.lock:
             self.cube = ((p.x, p.y, p.z), (q.w, q.x, q.y, q.z))
+
+    def _on_frame(self, message):
+        self.frame = (message.width, message.height, bytes(message.data)) if message.encoding == "rgb8" else None
+
+    def latest_frame(self):
+        """(width, height, rgb bytes) of the newest annotated camera frame, or None."""
+        return self.frame
 
     def _on_safety(self, message):
         self.safety_raw, self.safety_at = message.data, time.monotonic()

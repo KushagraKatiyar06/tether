@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from tether_bridge import schemas
+from tether_bridge import dashboard, schemas
 from tether_bridge.controller import SafetyStop, Unavailable
 from tether_bridge.validation import Rejected
 
@@ -29,7 +29,7 @@ class AuthError(Exception):
     pass
 
 
-def create_app(controller, link, token, log_path):
+def create_app(controller, link, token, log_path, safety_log_path=None, dashboard_settings=None):
     if not token:
         raise ValueError("TETHER_BRIDGE_TOKEN is not set")
     app = FastAPI(title="tether Tool Bridge", docs_url=None, redoc_url=None, openapi_url=None)
@@ -115,6 +115,9 @@ def create_app(controller, link, token, log_path):
     @app.post("/tools/place_cube", dependencies=guard)
     def place_cube(_body: schemas.Empty):
         return run("place_cube", {}, controller.place_cube)
+
+    if dashboard_settings:
+        dashboard.register(app, authorised, link, log_path, safety_log_path, dashboard_settings)
 
     # Not for the agent: the sandbox policy (M6) does not allow this path.
     @app.post("/admin/reset", dependencies=guard)

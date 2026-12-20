@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>tether dashboard</title>
+<style>
+ body{font:14px system-ui,sans-serif;background:#14171c;color:#dde;margin:0;padding:16px}
+ h1{font-size:18px;margin:0 0 12px} h2{font-size:13px;margin:16px 0 6px;color:#9ab}
+ .row{display:flex;gap:20px;flex-wrap:wrap} img{width:640px;height:480px;background:#000;border:1px solid #345;image-rendering:pixelated}
+ #state{display:inline-block;padding:4px 14px;border-radius:4px;font-weight:700;background:#555}
+ .NORMAL{background:#1d7a3a!important}.SLOWED{background:#b9791a!important}.STOPPED{background:#b3261e!important}
+ table{border-collapse:collapse;font-size:12px} td,th{padding:2px 10px 2px 0;text-align:left;white-space:nowrap}
+ .rejected,.error{color:#f08a80} #msg{color:#f0c27a}
+</style></head><body>
+<h1>tether <span id="state">UNKNOWN</span> <span id="msg"></span></h1>
+<div class="row">
+ <div><h2>Overhead camera (orange: warning band, red: danger zone)</h2><img id="cam" alt="camera"></div>
+ <div><h2>Last 10 tool calls</h2><table id="calls"></table>
+      <h2>Last 20 safety events</h2><table id="events"></table></div>
+</div>
+<script>
+let token = sessionStorage.getItem("tetherToken") || prompt("Tool Bridge token (TETHER_BRIDGE_TOKEN):") || "";
+sessionStorage.setItem("tetherToken", token);
+const auth = {headers: {Authorization: "Bearer " + token}};
+const when = t => new Date(t * 1000).toLocaleTimeString();
+const cell = v => "<td>" + (v ?? "") + "</td>";
+async function frame() {
+  try {
+    const r = await fetch("/frame.jpg", auth);
+    if (r.ok) { const u = URL.createObjectURL(await r.blob()); cam.onload = () => URL.revokeObjectURL(u); cam.src = u; msg.textContent = ""; }
+    else msg.textContent = r.status == 401 ? "wrong token: reload and retry" : "no camera frame";
+  } catch (e) { msg.textContent = "bridge not reachable"; }
+}
+async function logs() {
+  try {
+    const r = await fetch("/logs/recent", auth); if (!r.ok) return;
+    const d = await r.json();
+    state.textContent = d.safety_state; state.className = d.safety_state;
+    calls.innerHTML = d.tool_calls.slice().reverse().map(c => `<tr class="${c.status}">${cell(when(c.t))}${cell(c.tool)}${cell(c.status)}${cell(c.safety_state)}${cell(c.duration_ms + " ms")}${cell(c.error)}</tr>`).join("");
+    events.innerHTML = d.events.slice().reverse().map(e => `<tr>${cell(when(e.t))}${cell(e.event)}${cell((e.from ?? e.state ?? "") + (e.to ? " → " + e.to : ""))}${cell(e.reason ?? (e.names || []).join(","))}${cell(e.latency_ms != null ? e.latency_ms + " ms" : "")}</tr>`).join("");
+  } catch (e) {}
+}
+setInterval(frame, 500); setInterval(logs, 1000); frame(); logs();
+</script></body></html>
